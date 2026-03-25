@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus AI — Inteligência Sem Limites</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS ===== */
+:root {
+  --bg:       #060910;
+  --bg2:      #0b0f1a;
+  --bg3:      #0f1522;
+  --surface:  #131b2e;
+  --surface2: #1a2540;
+  --border:   rgba(99,130,255,.10);
+  --border2:  rgba(99,130,255,.22);
+  --accent:   #6382ff;
+  --accent2:  #a78bfa;
+  --accent3:  #34d399;
+  --text:     #eef0f8;
+  --text2:    #8594b8;
+  --text3:    #3f4d6e;
+  --gold:     #f59e0b;
+  --diamond:  #67e8f9;
+  --silver:   #94a3b8;
+  --danger:   #f87171;
+  --success:  #34d399;
+  --glow:     rgba(99,130,255,.14);
+  --r:        14px;
+  --rs:       8px;
+  --shadow:   0 12px 48px rgba(0,0,0,.6);
+}
+[data-theme="light"] {
+  --bg:#f0f2fa; --bg2:#e8eaf6; --bg3:#dde1f0;
+  --surface:#fff; --surface2:#f4f6ff;
+  --border:rgba(99,130,255,.16); --border2:rgba(99,130,255,.28);
+  --text:#1a1f35; --text2:#4a5578; --text3:#8b95b8;
+  --glow:rgba(99,130,255,.07);
+  --shadow:0 12px 48px rgba(99,130,255,.12);
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  transition:background .3s,color .3s;
+}
+h1,h2,h3,h4 { font-family:'Syne',sans-serif; }
+code,.mono { font-family:'JetBrains Mono',monospace; }
+button,input,textarea { font-family:inherit; }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--accent); border-radius:10px; }
+
+/* ===== PARTICLES ===== */
+#particles { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35; }
+
+/* ===== GLOW ORBS ===== */
+.orb {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:0; filter:blur(80px);
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.orb-1 { width:500px; height:500px; background:rgba(99,130,255,.08); top:-100px; left:-150px; }
+.orb-2 { width:400px; height:400px; background:rgba(167,139,250,.06); bottom:-80px; right:-100px; animation-delay:-4s; }
+@keyframes orbFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-30px)} }
+
+/* ===== NAV ===== */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; height:64px;
+  background:rgba(6,9,16,.88);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  transition:background .3s;
+}
+[data-theme="light"] nav { background:rgba(240,242,250,.92); }
+.nav-logo {
+  display:flex; align-items:center; gap:10px;
+  font-family:'Syne',sans-serif; font-size:1.25rem; font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  cursor:pointer; user-select:none;
+}
+.nav-logo-icon {
+  width:34px; height:34px; border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; flex-shrink:0;
+}
+.nav-links { display:flex; align-items:center; gap:4px; }
+.nav-link {
+  padding:8px 16px; border-radius:var(--rs);
+  font-size:.875rem; font-weight:500;
+  color:var(--text2); cursor:pointer;
+  transition:all .2s; border:none; background:none;
+}
+.nav-link:hover { color:var(--text); background:var(--surface); }
+.nav-link.active { color:var(--accent); background:rgba(99,130,255,.08); }
+.nav-actions { display:flex; align-items:center; gap:10px; }
+
+/* Buttons */
+.btn {
+  padding:9px 20px; border-radius:var(--rs);
+  font-size:.875rem; font-weight:500;
+  cursor:pointer; transition:all .2s;
+  border:none; line-height:1;
+}
+.btn-ghost {
+  background:transparent; color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-ghost:hover { color:var(--text); border-color:var(--accent); }
+.btn-primary {
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;
+  box-shadow:0 4px 20px rgba(99,130,255,.28);
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(99,130,255,.44); }
+.btn-xl { padding:14px 32px; font-size:1rem; border-radius:var(--r); }
+.theme-toggle {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--surface); border:1px solid var(--border);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:15px; transition:all .2s;
+}
+.theme-toggle:hover { border-color:var(--accent); }
+
+/* ===== PAGES ===== */
+.page { display:none; min-height:100vh; padding-top:64px; position:relative; z-index:1; }
+.page.active { display:block; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height:calc(100vh - 64px);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:60px 40px;
+  position:relative; overflow:hidden;
+}
+.hero-glow {
+  position:absolute; width:700px; height:700px; border-radius:50%;
+  background:radial-gradient(circle, rgba(99,130,255,.10) 0%, transparent 68%);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  pointer-events:none; animation:pulse 5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:.6; transform:translate(-50%,-50%) scale(1) }
+  50%      { opacity:1;  transform:translate(-50%,-50%) scale(1.12) }
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 18px; border-radius:50px;
+  background:rgba(99,130,255,.10); border:1px solid var(--border2);
+  font-size:.78rem; color:var(--accent); font-weight:600;
+  letter-spacing:.03em; margin-bottom:28px;
+  animation:fadeUp .6s ease both;
+}
+.hero-badge::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--accent); animation:blink 2s infinite; }
+.hero h1 {
+  font-size:clamp(2.8rem,6vw,5.6rem);
+  font-weight:800; line-height:1.04;
+  margin-bottom:22px;
+  animation:fadeUp .6s .1s ease both;
+}
+.hero h1 .grad {
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--diamond) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero p {
+  font-size:1.12rem; color:var(--text2);
+  max-width:560px; line-height:1.75;
+  margin-bottom:38px;
+  animation:fadeUp .6s .2s ease both;
+}
+.hero-cta { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; animation:fadeUp .6s .3s ease both; }
+.hero-stats {
+  display:flex; gap:52px; margin-top:72px;
+  animation:fadeUp .6s .45s ease both;
+}
+.stat { text-align:center; }
+.stat-val {
+  font-family:'Syne',sans-serif; font-size:2.2rem; font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stat-label { font-size:.8rem; color:var(--text3); margin-top:2px; text-transform:uppercase; letter-spacing:.06em; }
+.hero-divider { width:1px; height:48px; background:var(--border2); align-self:center; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+@keyframes blink  { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+/* Feature strip */
+.feature-strip {
+  display:flex; gap:28px; justify-content:center; flex-wrap:wrap;
+  padding:40px 40px 80px;
+  animation:fadeUp .6s .55s ease both;
+}
+.feature-pill {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 18px; border-radius:50px;
+  background:var(--surface); border:1px solid var(--border);
+  font-size:.85rem; color:var(--text2); font-weight:500;
+  transition:all .2s;
+}
+.feature-pill:hover { border-color:var(--border2); color:var(--text); transform:translateY(-2px); }
+.feature-pill span { font-size:16px; }
+
+/* ===== APP LAYOUT ===== */
+.app-layout {
+  display:grid; grid-template-columns:1fr 1fr;
+  height:calc(100vh - 64px);
+}
+
+/* ===== CHAT PANEL ===== */
+.chat-panel {
+  display:flex; flex-direction:column;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+}
+.chat-header {
+  padding:16px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0;
+}
+.chat-model-badge {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; border-radius:50px;
+  background:var(--surface); border:1px solid var(--border2);
+  font-size:.8rem; color:var(--accent); font-weight:600;
+}
+.status-dot { width:7px; height:7px; border-radius:50%; background:var(--success); animation:blink 2s infinite; }
+.chat-messages {
+  flex:1; overflow-y:auto;
+  padding:20px; display:flex; flex-direction:column; gap:12px;
+}
+.msg { display:flex; gap:10px; animation:msgIn .3s ease; }
+@keyframes msgIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.msg.user { flex-direction:row-reverse; }
+.msg-avatar {
+  width:34px; height:34px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; flex-shrink:0;
+}
+.msg-avatar.ai   { background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+.msg-avatar.user { background:var(--surface2); border:1px solid var(--border); }
+.msg-bubble {
+  max-width:76%; padding:12px 16px;
+  border-radius:18px; font-size:.88rem; line-height:1.65;
+}
+.msg.ai   .msg-bubble { background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:6px; }
+.msg.user .msg-bubble { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border-bottom-right-radius:6px; }
+.msg-image { max-width:240px; border-radius:12px; border:1px solid var(--border); margin-top:8px; overflow:hidden; }
+.msg-image img { width:100%; display:block; }
+.typing-indicator { display:flex; gap:4px; align-items:center; padding:4px 0; }
+.typing-dot {
+  width:7px; height:7px; border-radius:50%; background:var(--accent2);
+  animation:typing 1.4s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay:.2s }
+.typing-dot:nth-child(3) { animation-delay:.4s }
+@keyframes typing { 0%,80%,100%{transform:scale(.7);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+.chat-input-area {
+  padding:14px 18px 16px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+  flex-shrink:0;
+}
+.chat-tools { display:flex; gap:6px; margin-bottom:10px; }
+.tool-btn {
+  padding:5px 13px; border-radius:50px;
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text2); font-size:.77rem; font-weight:500;
+  cursor:pointer; transition:all .2s;
+}
+.tool-btn:hover,.tool-btn.active { background:rgba(99,130,255,.15); border-color:var(--accent); color:var(--accent); }
+.chat-input-row { display:flex; gap:10px; align-items:flex-end; }
+.chat-input {
+  flex:1; background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:12px 16px;
+  color:var(--text); font-size:.88rem;
+  resize:none; outline:none; transition:border .2s;
+  min-height:46px; max-height:130px;
+}
+.chat-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,130,255,.08); }
+.chat-input::placeholder { color:var(--text3); }
+.send-btn {
+  width:44px; height:44px; border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all .2s; color:#fff; font-size:17px;
+  box-shadow:0 4px 16px rgba(99,130,255,.3);
+}
+.send-btn:hover { transform:scale(1.06); box-shadow:0 6px 22px rgba(99,130,255,.5); }
+.send-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+.usage-bar { margin-top:10px; }
+.usage-bar-label { display:flex; justify-content:space-between; font-size:.73rem; color:var(--text3); margin-bottom:4px; }
+.usage-track { height:3px; background:var(--surface2); border-radius:10px; overflow:hidden; }
+.usage-fill { height:100%; border-radius:10px; transition:width .5s ease,background .3s; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+
+/* ===== PREVIEW PANEL ===== */
+.preview-panel {
+  display:flex; flex-direction:column;
+  background:var(--bg3);
+}
+.preview-header {
+  padding:16px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0;
+}
+.preview-tabs { display:flex; gap:4px; }
+.preview-tab {
+  padding:6px 14px; border-radius:var(--rs);
+  font-size:.8rem; font-weight:500; cursor:pointer;
+  color:var(--text2); border:none; background:none; transition:all .2s;
+}
+.preview-tab.active { background:var(--surface); color:var(--accent); }
+.preview-actions { display:flex; gap:6px; }
+.icon-btn {
+  width:32px; height:32px; border-radius:var(--rs);
+  background:var(--surface); border:1px solid var(--border);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:14px; color:var(--text2); transition:all .2s;
+}
+.icon-btn:hover { border-color:var(--accent); color:var(--accent); }
+.preview-content { flex:1; padding:22px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+.preview-canvas {
+  flex:1; border-radius:var(--r);
+  background:var(--surface); border:1px dashed var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; min-height:360px;
+}
+.canvas-placeholder { text-align:center; color:var(--text3); display:flex; flex-direction:column; align-items:center; gap:12px; }
+.canvas-icon { font-size:52px; opacity:.3; }
+.canvas-placeholder p { font-size:.88rem; line-height:1.6; }
+.generated-image { width:100%; height:100%; object-fit:contain; border-radius:var(--r); animation:imgReveal .5s ease; }
+@keyframes imgReveal { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+.image-loading { display:flex; flex-direction:column; align-items:center; gap:16px; }
+.spinner { width:44px; height:44px; border-radius:50%; border:3px solid var(--border); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.preview-controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ctrl-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--rs); padding:12px 14px; }
+.ctrl-label { font-size:.73rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; }
+.ctrl-slider { width:100%; accent-color:var(--accent); cursor:pointer; }
+.ctrl-row { display:flex; gap:6px; flex-wrap:wrap; }
+.style-chip {
+  padding:4px 10px; border-radius:50px;
+  background:var(--bg); border:1px solid var(--border);
+  font-size:.74rem; cursor:pointer; transition:all .2s; color:var(--text2);
+}
+.style-chip:hover,.style-chip.active { background:rgba(99,130,255,.14); border-color:var(--accent); color:var(--accent); }
+
+/* ===== PLANS PAGE ===== */
+.plans-page { padding:80px 40px 80px; max-width:1140px; margin:0 auto; }
+.section-header { text-align:center; margin-bottom:60px; }
+.section-badge {
+  display:inline-block; padding:6px 18px; border-radius:50px;
+  background:rgba(99,130,255,.10); border:1px solid var(--border2);
+  font-size:.78rem; color:var(--accent); font-weight:600; margin-bottom:16px;
+  letter-spacing:.04em;
+}
+.section-title { font-size:clamp(2rem,4vw,3.2rem); font-weight:800; margin-bottom:14px; }
+.section-sub { font-size:1rem; color:var(--text2); max-width:480px; margin:0 auto; line-height:1.75; }
+.plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:start; }
+.plan-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:28px 24px;
+  position:relative; transition:all .3s; overflow:hidden;
+}
+.plan-card:hover { transform:translateY(-5px); border-color:var(--border2); box-shadow:var(--shadow); }
+.plan-card.featured {
+  background:linear-gradient(160deg,var(--surface2),var(--surface));
+  border-color:var(--accent);
+  box-shadow:0 0 48px rgba(99,130,255,.14);
+}
+.plan-card.featured::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(99,130,255,.06),transparent);
+  pointer-events:none;
+}
+.plan-popular {
+  position:absolute; top:16px; right:16px;
+  padding:4px 12px; border-radius:50px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  font-size:.7rem; font-weight:700; color:#fff; letter-spacing:.06em;
+}
+.plan-icon { font-size:32px; margin-bottom:16px; display:block; }
+.plan-name { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; margin-bottom:6px; }
+.plan-name.silver  { color:var(--silver); }
+.plan-name.diamond { color:var(--diamond); }
+.plan-name.friends { color:var(--accent3); }
+.plan-desc { font-size:.84rem; color:var(--text2); margin-bottom:20px; line-height:1.55; }
+.plan-price { display:flex; align-items:baseline; gap:3px; margin-bottom:6px; }
+.plan-price .curr   { font-size:.88rem; color:var(--text2); margin-top:4px; }
+.plan-price .val    { font-family:'Syne',sans-serif; font-size:2.5rem; font-weight:800; line-height:1; }
+.plan-price .period { font-size:.84rem; color:var(--text2); }
+.plan-discount {
+  display:inline-block; padding:3px 10px; border-radius:50px;
+  background:rgba(52,211,153,.14); border:1px solid rgba(52,211,153,.28);
+  color:var(--success); font-size:.73rem; font-weight:600; margin-bottom:16px;
+}
+.plan-limit { font-size:.84rem; color:var(--text3); margin-bottom:20px; }
+.plan-limit span { color:var(--accent); font-weight:600; }
+.plan-divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+.plan-features { list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:24px; }
+.plan-features li { display:flex; align-items:center; gap:10px; font-size:.84rem; color:var(--text2); }
+.plan-features li .check { color:var(--success); font-size:13px; flex-shrink:0; }
+.plan-btn {
+  width:100%; padding:13px; border-radius:var(--rs);
+  font-size:.9rem; font-weight:600;
+  cursor:pointer; transition:all .2s; border:none;
+}
+.plan-btn.primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 4px 20px rgba(99,130,255,.28); }
+.plan-btn.primary:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(99,130,255,.44); }
+.plan-btn.outline { background:transparent; color:var(--text2); border:1px solid var(--border2); }
+.plan-btn.outline:hover { border-color:var(--accent); color:var(--accent); }
+.plan-btn.green { background:linear-gradient(135deg,#059669,#34d399); color:#fff; box-shadow:0 4px 20px rgba(52,211,153,.24); }
+.plan-btn.green:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(52,211,153,.38); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(10px);
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal-overlay.hidden { display:none; }
+.modal {
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:22px;
+  padding:32px;
+  width:100%; max-width:460px;
+  animation:slideUp .28s ease;
+  position:relative;
+  box-shadow:var(--shadow);
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+.modal-close {
+  position:absolute; top:16px; right:16px;
+  width:30px; height:30px; border-radius:50%;
+  background:var(--surface2); border:1px solid var(--border);
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:14px; color:var(--text2); transition:all .2s;
+}
+.modal-close:hover { color:var(--text); border-color:var(--accent); }
+.modal-title { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:6px; }
+.modal-sub { font-size:.87rem; color:var(--text2); margin-bottom:24px; line-height:1.55; }
+.form-group { margin-bottom:15px; }
+.form-label { font-size:.8rem; color:var(--text2); font-weight:500; margin-bottom:6px; display:block; }
+.form-input {
+  width:100%; padding:11px 14px;
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--rs);
+  color:var(--text); font-size:.88rem;
+  outline:none; transition:border .2s,box-shadow .2s;
+}
+.form-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,130,255,.08); }
+.form-input::placeholder { color:var(--text3); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.alert {
+  padding:11px 14px; border-radius:var(--rs);
+  font-size:.83rem; margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.alert.error   { background:rgba(248,113,113,.10); border:1px solid rgba(248,113,113,.28); color:var(--danger); }
+.alert.success { background:rgba(52,211,153,.10);  border:1px solid rgba(52,211,153,.28);  color:var(--success); }
+.alert.hidden  { display:none; }
+.payment-methods { display:flex; gap:8px; margin-bottom:16px; }
+.pay-method {
+  flex:1; padding:10px; border-radius:var(--rs);
+  background:var(--bg3); border:2px solid var(--border);
+  cursor:pointer; text-align:center; transition:all .2s;
+}
+.pay-method:hover,.pay-method.active { border-color:var(--accent); background:rgba(99,130,255,.08); }
+.pay-method .pm-icon  { font-size:20px; margin-bottom:4px; }
+.pay-method .pm-label { font-size:.77rem; color:var(--text2); font-weight:500; }
+.pix-box {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--rs); padding:16px; text-align:center; margin-bottom:16px;
+}
+.pix-key { font-family:'JetBrains Mono',monospace; font-size:.95rem; color:var(--accent); letter-spacing:.04em; }
+.pix-hint { font-size:.77rem; color:var(--text3); margin-top:6px; }
+
+/* Friends modal */
+.friends-modal .modal-icon { font-size:40px; text-align:center; margin-bottom:14px; }
+.pin-input { display:flex; gap:8px; justify-content:center; margin:16px 0; }
+.pin-digit {
+  width:46px; height:54px; border-radius:var(--rs);
+  background:var(--bg3); border:2px solid var(--border);
+  text-align:center; font-size:1.4rem; font-weight:700;
+  color:var(--text); font-family:'JetBrains Mono',monospace;
+  outline:none; transition:border .2s;
+}
+.pin-digit:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,130,255,.08); }
+
+/* Auth tabs */
+.auth-tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:22px; }
+.auth-tab {
+  flex:1; padding:10px; text-align:center;
+  font-size:.9rem; font-weight:600; cursor:pointer;
+  color:var(--text2); border-bottom:2px solid transparent; transition:all .2s;
+}
+.auth-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* ===== USER BADGE ===== */
+.user-badge {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; border-radius:50px;
+  background:var(--surface); border:1px solid var(--border);
+  font-size:.82rem; font-weight:500; cursor:pointer;
+  transition:border-color .2s;
+}
+.user-badge:hover { border-color:var(--border2); }
+.user-avatar {
+  width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:#fff;
+}
+.plan-tag { padding:2px 8px; border-radius:50px; font-size:.7rem; font-weight:700; letter-spacing:.05em; }
+.plan-tag.silver  { background:rgba(148,163,184,.18); color:var(--silver); }
+.plan-tag.diamond { background:rgba(103,232,249,.14); color:var(--diamond); }
+.plan-tag.friends { background:rgba(52,211,153,.14);  color:var(--accent3); }
+.plan-tag.free    { background:rgba(99,130,255,.12);  color:var(--accent); }
+
+/* ===== FOOTER ===== */
+.footer {
+  padding:36px 40px; text-align:center;
+  border-top:1px solid var(--border);
+  color:var(--text3); font-size:.84rem;
+  position:relative; z-index:1;
+}
+.footer-logo {
+  font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:6px; display:block;
+}
+
+/* ===== TOAST ===== */
+.toast-container { position:fixed; bottom:24px; right:24px; z-index:300; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  padding:12px 18px; border-radius:var(--rs);
+  background:var(--surface); border:1px solid var(--border2);
+  box-shadow:var(--shadow); font-size:.86rem;
+  display:flex; align-items:center; gap:10px;
+  animation:toastIn .3s ease; max-width:320px;
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+.toast.success { border-color:rgba(52,211,153,.38); }
+.toast.error   { border-color:rgba(248,113,113,.38); }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px) {
+  .app-layout { grid-template-columns:1fr; }
+  .preview-panel { display:none; }
+  .plans-grid { grid-template-columns:1fr; max-width:400px; margin:0 auto; }
+  nav { padding:0 18px; }
+  .nav-links { display:none; }
+  .hero-stats { gap:24px; }
+  .hero-divider { display:none; }
+  .feature-strip { padding:20px 20px 60px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">✦</div>
+    Nexus AI
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home');setActive(this)">Início</button>
+    <button class="nav-link" onclick="showPage('app');setActive(this)">App IA</button>
+    <button class="nav-link" onclick="showPage('plans');setActive(this)">Planos</button>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">☀️</button>
+    <div id="authArea">
+      <button class="btn btn-ghost" onclick="openModal('authModal')">Entrar</button>
+      <button class="btn btn-primary" onclick="openModal('authModal')">Começar grátis</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-badge">Inteligência Artificial de Nova Geração</div>
+    <h1>Crie o <span class="grad">impossível</span><br>com IA avançada</h1>
+    <p>Gere imagens, converse com IA e transforme suas ideias em realidade com o poder da inteligência artificial mais sofisticada do mercado.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-xl" onclick="showPage('app');setActive(document.querySelectorAll('.nav-link')[1])">
+        ⚡ Começar agora
+      </button>
+      <button class="btn btn-ghost btn-xl" onclick="showPage('plans');setActive(document.querySelectorAll('.nav-link')[2])">
+        Ver planos →
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">50K+</div><div class="stat-label">Usuários ativos</div></div>
+      <div class="hero-divider"></div>
+      <div class="stat"><div class="stat-val">2M+</div><div class="stat-label">Imagens geradas</div></div>
+      <div class="hero-divider"></div>
+      <div class="stat"><div class="stat-val">99.9%</div><div class="stat-label">Disponibilidade</div></div>
+    </div>
+  </section>
+  <div class="feature-strip">
+    <div class="feature-pill"><span>🧠</span> Chat com IA real</div>
+    <div class="feature-pill"><span>🎨</span> Geração de imagens</div>
+    <div class="feature-pill"><span>✏️</span> Edição inteligente</div>
+    <div class="feature-pill"><span>⚡</span> Resposta em tempo real</div>
+    <div class="feature-pill"><span>🔒</span> Dados protegidos</div>
+    <div class="feature-pill"><span>🌙</span> Modo escuro/claro</div>
+  </div>
+  <div class="footer">
+    <span class="footer-logo">Nexus AI</span>
+    © 2025 Nexus AI — Todos os direitos reservados
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="page-app" class="page">
+  <div class="app-layout">
+
+    <!-- CHAT -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="chat-model-badge">
+            <span class="status-dot"></span>
+            Nexus AI Pro
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="icon-btn" onclick="clearChat()" title="Limpar conversa">🗑️</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <div class="msg-avatar ai">✦</div>
+          <div class="msg-bubble">
+            Olá! Sou a <strong>Nexus AI</strong>. Posso conversar, gerar imagens e muito mais.<br><br>
+            💬 <em>"Explique machine learning"</em><br>
+            🎨 <em>"Gere um pôr do sol cyberpunk"</em><br>
+            ✏️ <em>"Reescreva meu texto com mais impacto"</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="chat-tools">
+          <button class="tool-btn active" id="toolChat"  onclick="setTool('chat')">💬 Chat</button>
+          <button class="tool-btn"        id="toolImage" onclick="setTool('image')">🎨 Imagem</button>
+          <button class="tool-btn"        id="toolEdit"  onclick="setTool('edit')">✏️ Editar</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" placeholder="Digite sua mensagem..." rows="1"
+            onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
+        <div class="usage-bar">
+          <div class="usage-bar-label">
+            <span>Gerações hoje</span>
+            <span id="usageCount">0 / <span id="usageLimit">5</span></span>
+          </div>
+          <div class="usage-track">
+            <div class="usage-fill" id="usageFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="preview-header">
+        <div class="preview-tabs">
+          <button class="preview-tab active" onclick="setPreviewTab(this,'canvas')">Canvas</button>
+          <button class="preview-tab" onclick="setPreviewTab(this,'controls')">Controles</button>
+        </div>
+        <div class="preview-actions">
+          <button class="icon-btn" id="downloadBtn" onclick="downloadImage()" title="Download" style="display:none">💾</button>
+          <button class="icon-btn" onclick="clearPreview()" title="Limpar canvas">🗑️</button>
+        </div>
+      </div>
+      <div class="preview-content">
+        <div class="preview-canvas" id="previewCanvas">
+          <div class="canvas-placeholder" id="canvasPlaceholder">
+            <span class="canvas-icon">🎨</span>
+            <p>O preview aparecerá aqui<br>após você gerar uma imagem</p>
+          </div>
+        </div>
+        <div class="preview-controls" id="previewControls" style="display:none">
+          <div class="ctrl-card">
+            <div class="ctrl-label">Intensidade</div>
+            <input type="range" class="ctrl-slider" min="0" max="100" value="75">
+          </div>
+          <div class="ctrl-card">
+            <div class="ctrl-label">Criatividade</div>
+            <input type="range" class="ctrl-slider" min="0" max="100" value="60">
+          </div>
+          <div class="ctrl-card" style="grid-column:1/-1">
+            <div class="ctrl-label">Estilo</div>
+            <div class="ctrl-row">
+              <span class="style-chip active" onclick="toggleChip(this)">Realista</span>
+              <span class="style-chip" onclick="toggleChip(this)">Anime</span>
+              <span class="style-chip" onclick="toggleChip(this)">Arte digital</span>
+              <span class="style-chip" onclick="toggleChip(this)">Pintura</span>
+              <span class="style-chip" onclick="toggleChip(this)">Foto</span>
+              <span class="style-chip" onclick="toggleChip(this)">3D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== PLANS ===== -->
+<div id="page-plans" class="page">
+  <div class="plans-page">
+    <div class="section-header">
+      <div class="section-badge">💎 Planos & Preços</div>
+      <h2 class="section-title">Escolha seu <span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">poder</span></h2>
+      <p class="section-sub">Desbloqueie todo o potencial da Nexus AI com nossos planos flexíveis</p>
+    </div>
+    <div class="plans-grid">
+
+      <!-- PRATA -->
+      <div class="plan-card">
+        <span class="plan-icon">🥈</span>
+        <div class="plan-name silver">Prata</div>
+        <div class="plan-desc">Perfeito para começar sua jornada com IA</div>
+        <div class="plan-price">
+          <span class="curr">R$</span>
+          <span class="val">19</span>
+          <span class="period">,90/mês</span>
+        </div>
+        <span class="plan-discount">🏷️ 20% de desconto</span>
+        <div class="plan-limit"><span>15</span> gerações por dia</div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Acesso básico à IA</li>
+          <li><span class="check">✓</span> Geração de imagens</li>
+          <li><span class="check">✓</span> Chat ilimitado</li>
+          <li><span class="check">✓</span> Suporte padrão</li>
+        </ul>
+        <button class="plan-btn outline" onclick="openPayment('Prata','R$ 19,90','silver')">Assinar Prata</button>
+      </div>
+
+      <!-- DIAMANTE -->
+      <div class="plan-card featured">
+        <div class="plan-popular">★ MAIS POPULAR</div>
+        <span class="plan-icon">💎</span>
+        <div class="plan-name diamond">Diamante</div>
+        <div class="plan-desc">Para criadores que precisam de mais poder e qualidade</div>
+        <div class="plan-price">
+          <span class="curr">R$</span>
+          <span class="val">36</span>
+          <span class="period">,90/mês</span>
+        </div>
+        <div style="height:26px"></div>
+        <div class="plan-limit"><span>45</span> gerações por dia</div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Maior limite diário</li>
+          <li><span class="check">✓</span> Prioridade no processamento</li>
+          <li><span class="check">✓</span> Melhor qualidade nas gerações</li>
+          <li><span class="check">✓</span> Suporte prioritário 24/7</li>
+          <li><span class="check">✓</span> Acesso antecipado a novidades</li>
+        </ul>
+        <button class="plan-btn primary" onclick="openPayment('Diamante','R$ 36,90','diamond')">Assinar Diamante</button>
+      </div>
+
+      <!-- AMIGOS -->
+      <div class="plan-card">
+        <span class="plan-icon">👥</span>
+        <div class="plan-name friends">Amigos</div>
+        <div class="plan-desc">Plano exclusivo com acesso especial por senha</div>
+        <div class="plan-price">
+          <span class="val" style="font-size:2rem">Grátis</span>
+        </div>
+        <div style="height:26px"></div>
+        <div class="plan-limit"><span>65</span> gerações por dia</div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Maior limite diário</li>
+          <li><span class="check">✓</span> Acesso completo às funções</li>
+          <li><span class="check">✓</span> Totalmente gratuito</li>
+          <li><span class="check">✓</span> Protegido por senha exclusiva</li>
+        </ul>
+        <button class="plan-btn green" onclick="openModal('friendsModal')">🔐 Acessar com senha</button>
+      </div>
+
+    </div>
+  </div>
+  <div class="footer">
+    <span class="footer-logo">Nexus AI</span>
+    © 2025 Nexus AI — Todos os direitos reservados
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- AUTH -->
+<div class="modal-overlay hidden" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    <div style="text-align:center;font-size:30px;margin-bottom:10px">✦</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login',this)">Entrar</div>
+      <div class="auth-tab"        onclick="switchAuthTab('register',this)">Cadastrar</div>
+    </div>
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input class="form-input" type="email" placeholder="seu@email.com" id="loginEmail">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <input class="form-input" type="password" placeholder="••••••••" id="loginPass"
+          onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <div class="alert error hidden" id="loginAlert">❌ E-mail ou senha incorretos</div>
+      <button class="btn btn-primary" style="width:100%;padding:12px;font-size:.95rem" onclick="doLogin()">Entrar</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nome</label>
+          <input class="form-input" type="text" placeholder="Seu nome" id="regName">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sobrenome</label>
+          <input class="form-input" type="text" placeholder="Sobrenome" id="regLastName">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input class="form-input" type="email" placeholder="seu@email.com" id="regEmail">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <input class="form-input" type="password" placeholder="Mín. 6 caracteres" id="regPass">
+      </div>
+      <div class="alert error hidden" id="regAlert"></div>
+      <button class="btn btn-primary" style="width:100%;padding:12px;font-size:.95rem" onclick="doRegister()">Criar conta grátis</button>
+    </div>
+  </div>
+</div>
+
+<!-- FRIENDS -->
+<div class="modal-overlay hidden" id="friendsModal">
+  <div class="modal friends-modal">
+    <button class="modal-close" onclick="closeModal('friendsModal')">✕</button>
+    <div class="modal-icon">🔐</div>
+    <div class="modal-title">Plano Amigos</div>
+    <div class="modal-sub">Digite a senha de 6 dígitos para acessar o plano exclusivo</div>
+    <div class="pin-input" id="pinInput">
+      <input class="pin-digit" maxlength="1" oninput="movePin(this,0)" type="password">
+      <input class="pin-digit" maxlength="1" oninput="movePin(this,1)" type="password">
+      <input class="pin-digit" maxlength="1" oninput="movePin(this,2)" type="password">
+      <input class="pin-digit" maxlength="1" oninput="movePin(this,3)" type="password">
+      <input class="pin-digit" maxlength="1" oninput="movePin(this,4)" type="password">
+      <input class="pin-digit" maxlength="1" oninput="movePin(this,5)" type="password">
+    </div>
+    <div class="alert error hidden" id="pinAlert">❌ Senha incorreta. Tente novamente.</div>
+    <div class="alert success hidden" id="pinSuccess">✅ Acesso liberado! Redirecionando...</div>
+    <button class="plan-btn green" onclick="checkPin()">Verificar senha</button>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="modal-overlay hidden" id="paymentModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
+    <div class="modal-title" id="payTitle">Assinar Plano</div>
+    <div class="modal-sub" id="payDesc">Complete o pagamento para ativar seu plano</div>
+    <div class="payment-methods">
+      <div class="pay-method active" id="pmCard" onclick="setPayMethod('card')">
+        <div class="pm-icon">💳</div>
+        <div class="pm-label">Cartão</div>
+      </div>
+      <div class="pay-method" id="pmPix" onclick="setPayMethod('pix')">
+        <div class="pm-icon">📱</div>
+        <div class="pm-label">Pix</div>
+      </div>
+    </div>
+    <div id="cardForm">
+      <div class="form-group">
+        <label class="form-label">Número do cartão</label>
+        <input class="form-input mono" type="text" placeholder="0000 0000 0000 0000" id="cardNum" maxlength="19" oninput="formatCard(this)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nome no cartão</label>
+        <input class="form-input" type="text" placeholder="Nome completo" id="cardName">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Validade</label>
+          <input class="form-input mono" type="text" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CVV</label>
+          <input class="form-input mono" type="text" placeholder="123" maxlength="3">
+        </div>
+      </div>
+      <div class="alert error hidden" id="cardAlert"></div>
+      <button class="btn btn-primary" style="width:100%;padding:12px;font-size:.95rem" onclick="processPayment()">
+        💳 Pagar <span id="payAmount"></span>
+      </button>
+    </div>
+    <div id="pixForm" style="display:none">
+      <div class="pix-box">
+        <div style="font-size:.78rem;color:var(--text3);margin-bottom:8px">Chave Pix</div>
+        <div class="pix-key">15885764930</div>
+        <div class="pix-hint">📱 Abra seu banco e faça o Pix para a chave acima</div>
+      </div>
+      <div style="font-size:.82rem;color:var(--text2);margin-bottom:16px;text-align:center;line-height:1.65">
+        Valor: <strong id="pixAmount" style="color:var(--accent)"></strong><br>
+        Após o pagamento, envie o comprovante para confirmar o plano.
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:12px;font-size:.95rem" onclick="confirmPix()">
+        ✅ Já realizei o pagamento
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+/* ---------- STATE ---------- */
+const state = {
+  user: null,
+  plan: 'free',
+  usageToday: 0,
+  currentTool: 'chat',
+  isGenerating: false,
+  currentPayPlan: null,
+};
+const LIMITS      = { free:5, silver:15, diamond:45, friends:65 };
+const FRIENDS_PASS = '830102';
+const DEMO_IMAGES = [
+  'https://picsum.photos/seed/nexus1/600/400',
+  'https://picsum.photos/seed/nexus2/600/400',
+  'https://picsum.photos/seed/nexus3/600/400',
+  'https://picsum.photos/seed/nexus4/600/400',
+  'https://picsum.photos/seed/ai1/600/400',
+  'https://picsum.photos/seed/cyber1/600/400',
+  'https://picsum.photos/seed/space1/600/400',
+];
+let imgIdx = 0;
+const users = {};
+
+/* ---------- PARTICLES ---------- */
+(function(){
+  const canvas = document.getElementById('particles');
+  const ctx    = canvas.getContext('2d');
+  let W, H, dots = [];
+  const resize = () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; };
+  const init   = () => {
+    dots = Array.from({length:70}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.4+0.4,
+      vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28,
+      o: Math.random()*.5+.1
+    }));
+  };
+  const draw = () => {
+    ctx.clearRect(0,0,W,H);
+    dots.forEach(d => {
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(99,130,255,${d.o})`;
+      ctx.fill();
+      d.x += d.vx; d.y += d.vy;
+      if(d.x < 0) d.x = W; if(d.x > W) d.x = 0;
+      if(d.y < 0) d.y = H; if(d.y > H) d.y = 0;
+    });
+    for(let i=0;i<dots.length;i++) {
+      for(let j=i+1;j<dots.length;j++) {
+        const dist = Math.hypot(dots[i].x-dots[j].x, dots[i].y-dots[j].y);
+        if(dist < 110) {
+          ctx.beginPath();
+          ctx.moveTo(dots[i].x, dots[i].y);
+          ctx.lineTo(dots[j].x, dots[j].y);
+          ctx.strokeStyle = `rgba(99,130,255,${.07*(1-dist/110)})`;
+          ctx.lineWidth = .7;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  };
+  resize(); init(); draw();
+  addEventListener('resize', () => { resize(); init(); });
+})();
+
+/* ---------- NAVIGATION ---------- */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+}
+function setActive(el) {
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ---------- THEME ---------- */
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelector('.theme-toggle').textContent = isDark ? '🌙' : '☀️';
+}
+
+/* ---------- MODALS ---------- */
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', function(e) { if(e.target === this) this.classList.add('hidden'); });
+});
+
+/* ---------- AUTH ---------- */
+function switchAuthTab(tab, el) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('loginForm').style.display    = tab==='login'    ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const alertEl = document.getElementById('loginAlert');
+  if(!email || !pass) { showAlert(alertEl,'❌ Preencha todos os campos'); return; }
+  if(users[email] && users[email].pass === pass) {
+    loginUser(users[email]);
+    closeModal('authModal');
+    showToast('✅ Bem-vindo de volta, '+users[email].name+'!','success');
+  } else {
+    showAlert(alertEl,'❌ E-mail ou senha incorretos');
+  }
+}
+
+function doRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const alertEl = document.getElementById('regAlert');
+  if(!name || !email || !pass) { showAlert(alertEl,'❌ Preencha todos os campos'); return; }
+  if(pass.length < 6)          { showAlert(alertEl,'❌ Senha deve ter no mínimo 6 caracteres'); return; }
+  if(users[email])             { showAlert(alertEl,'❌ E-mail já cadastrado'); return; }
+  users[email] = {name, email, pass, plan:'free'};
+  loginUser(users[email]);
+  closeModal('authModal');
+  showToast('🎉 Bem-vindo, '+name+'! Conta criada com sucesso.','success');
+}
+
+function loginUser(user) {
+  state.user = user;
+  state.plan = user.plan || 'free';
+  updateUsageLimit();
+  renderUserBadge();
+}
+
+function renderUserBadge() {
+  const area = document.getElementById('authArea');
+  if(!state.user) {
+    area.innerHTML = `<button class="btn btn-ghost" onclick="openModal('authModal')">Entrar</button>
+      <button class="btn btn-primary" onclick="openModal('authModal')">Começar grátis</button>`;
+    return;
+  }
+  const labels = {free:'Free',silver:'Prata',diamond:'Diamante',friends:'Amigos'};
+  area.innerHTML = `<div class="user-badge">
+    <div class="user-avatar">${state.user.name[0].toUpperCase()}</div>
+    <span>${state.user.name}</span>
+    <span class="plan-tag ${state.plan}">${labels[state.plan]}</span>
+  </div>`;
+}
+
+/* ---------- USAGE ---------- */
+function updateUsageLimit() {
+  document.getElementById('usageLimit').textContent = LIMITS[state.plan] || 5;
+  updateUsageBar();
+}
+function updateUsageBar() {
+  const limit = LIMITS[state.plan] || 5;
+  const pct   = Math.min((state.usageToday/limit)*100, 100);
+  document.getElementById('usageCount').innerHTML = `${state.usageToday} / <span id="usageLimit">${limit}</span>`;
+  const fill = document.getElementById('usageFill');
+  fill.style.width      = pct+'%';
+  fill.style.background = pct > 80
+    ? 'linear-gradient(90deg,#f59e0b,#f87171)'
+    : 'linear-gradient(90deg,var(--accent),var(--accent2))';
+}
+
+/* ---------- CHAT ---------- */
+function setTool(t) {
+  state.currentTool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active');
+  const hints = {
+    chat:  'Digite sua mensagem...',
+    image: 'Descreva a imagem que deseja criar...',
+    edit:  'Descreva como editar a imagem atual...'
+  };
+  document.getElementById('chatInput').placeholder = hints[t];
+}
+function handleKey(e) { if(e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height='auto'; el.style.height = Math.min(el.scrollHeight,130)+'px'; }
+
+async function sendMessage() {
+  if(state.isGenerating) return;
+  const input = document.getElementById('chatInput');
+  const text  = input.value.trim();
+  if(!text) return;
+
+  const limit = LIMITS[state.plan] || 5;
+  if(state.usageToday >= limit && state.currentTool !== 'chat') {
+    showToast('⚠️ Limite diário atingido. Faça upgrade do plano!','error');
+    showPage('plans'); return;
+  }
+
+  addMsg('user', text);
+  input.value = ''; input.style.height = 'auto';
+  state.isGenerating = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  const typingId = 'typing-'+Date.now();
+  addTyping(typingId);
+
+  if(state.currentTool === 'image' || state.currentTool === 'edit') {
+    state.usageToday++;
+    updateUsageBar();
+    await sleep(900);
+    removeTyping(typingId);
+    addMsg('ai', '🎨 Gerando sua imagem… aguarde um momento!');
+    showImageLoading();
+    await sleep(1800);
+    const url = DEMO_IMAGES[imgIdx++ % DEMO_IMAGES.length];
+    showGeneratedImage(url);
+    addMsgImage(url);
+    showToast('🎨 Imagem gerada com sucesso!','success');
+  } else {
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          system:'Você é Nexus AI, uma assistente de IA moderna, inteligente e amigável. Responda em português brasileiro de forma natural, clara e útil. Seja conciso mas completo. Use formatação simples com **negrito** quando necessário.',
+          messages:[{role:'user',content:text}]
+        })
+      });
+      const data = await res.json();
+      removeTyping(typingId);
+      if(data.content && data.content[0]) {
+        addMsg('ai', data.content[0].text);
+      } else {
+        addMsg('ai','Desculpe, não consegui processar sua mensagem. Tente novamente.');
+      }
+    } catch(err) {
+      removeTyping(typingId);
+      addMsg('ai','⚠️ Não foi possível conectar ao servidor agora. Verifique sua conexão e tente novamente.');
+    }
+  }
+
+  state.isGenerating = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function addMsg(type, text) {
+  const msgs = document.getElementById('chatMessages');
+  const div  = document.createElement('div');
+  div.className = 'msg '+type;
+  const formatted = text
+    .replace(/\n/g,'<br>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.*?)`/g,'<code style="background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:.82rem">$1</code>');
+  div.innerHTML = `
+    <div class="msg-avatar ${type}">${type==='ai'?'✦':'👤'}</div>
+    <div class="msg-bubble">${formatted}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addMsgImage(url) {
+  const msgs   = document.getElementById('chatMessages');
+  const lastAi = msgs.querySelectorAll('.msg.ai');
+  const last   = lastAi[lastAi.length-1];
+  if(last) {
+    const imgDiv = document.createElement('div');
+    imgDiv.className = 'msg-image';
+    imgDiv.innerHTML = `<img src="${url}" alt="Imagem gerada" loading="lazy">`;
+    last.querySelector('.msg-bubble').appendChild(imgDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+}
+
+function addTyping(id) {
+  const msgs = document.getElementById('chatMessages');
+  const div  = document.createElement('div');
+  div.className = 'msg ai'; div.id = id;
+  div.innerHTML = `<div class="msg-avatar ai">✦</div>
+    <div class="msg-bubble">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping(id) { const el=document.getElementById(id); if(el) el.remove(); }
+
+function clearChat() {
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="msg ai">
+      <div class="msg-avatar ai">✦</div>
+      <div class="msg-bubble">Chat reiniciado! Como posso ajudar? ✦</div>
+    </div>`;
+  clearPreview();
+}
+
+const sleep = ms => new Promise(r => setTimeout(r,ms));
+
+/* ---------- PREVIEW ---------- */
+function setPreviewTab(el, tab) {
+  document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('previewControls').style.display = tab==='controls' ? 'grid' : 'none';
+}
+
+function showImageLoading() {
+  const canvas = document.getElementById('previewCanvas');
+  document.getElementById('canvasPlaceholder').style.display = 'none';
+  canvas.innerHTML = `<div class="image-loading">
+    <div class="spinner"></div>
+    <p style="color:var(--text2);font-size:.88rem;margin-top:4px">Gerando imagem…</p>
+  </div>`;
+}
+
+function showGeneratedImage(url) {
+  const canvas = document.getElementById('previewCanvas');
+  canvas.innerHTML = `<img class="generated-image" src="${url}" alt="Imagem gerada">`;
+  document.getElementById('downloadBtn').style.display = 'flex';
+  document.getElementById('previewControls').style.display = 'grid';
+}
+
+function clearPreview() {
+  document.getElementById('previewCanvas').innerHTML = `
+    <div class="canvas-placeholder" id="canvasPlaceholder">
+      <span class="canvas-icon">🎨</span>
+      <p>O preview aparecerá aqui<br>após você gerar uma imagem</p>
+    </div>`;
+  document.getElementById('downloadBtn').style.display = 'none';
+  document.getElementById('previewControls').style.display = 'none';
+}
+
+function downloadImage() {
+  const img = document.querySelector('.generated-image');
+  if(!img) return;
+  const a = document.createElement('a');
+  a.href = img.src; a.download = 'nexus-ai.jpg'; a.click();
+  showToast('💾 Imagem salva!','success');
+}
+
+function toggleChip(el) {
+  document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ---------- FRIENDS ---------- */
+function movePin(el, idx) {
+  if(el.value && idx < 5) document.querySelectorAll('.pin-digit')[idx+1].focus();
+}
+
+function checkPin() {
+  const digits = document.querySelectorAll('.pin-digit');
+  const pin    = Array.from(digits).map(d => d.value).join('');
+  if(pin === FRIENDS_PASS) {
+    document.getElementById('pinAlert').classList.add('hidden');
+    document.getElementById('pinSuccess').classList.remove('hidden');
+    state.plan = 'friends';
+    if(state.user) state.user.plan = 'friends';
+    updateUsageLimit();
+    renderUserBadge();
+    setTimeout(() => {
+      closeModal('friendsModal');
+      document.getElementById('pinSuccess').classList.add('hidden');
+      digits.forEach(d => d.value = '');
+      showPage('app');
+      setActive(document.querySelectorAll('.nav-link')[1]);
+      showToast('🎉 Plano Amigos ativado! 65 gerações/dia desbloqueadas.','success');
+    }, 1800);
+  } else {
+    showAlert(document.getElementById('pinAlert'),'❌ Senha incorreta. Tente novamente.');
+    digits.forEach(d => d.value = '');
+    digits[0].focus();
+  }
+}
+
+/* ---------- PAYMENT ---------- */
+function openPayment(planName, price, planId) {
+  state.currentPayPlan = {name:planName, price, id:planId};
+  document.getElementById('payTitle').textContent   = 'Assinar Plano '+planName;
+  document.getElementById('payDesc').textContent    = 'Complete o pagamento para ativar seu plano '+planName;
+  document.getElementById('payAmount').textContent  = price;
+  document.getElementById('pixAmount').textContent  = price;
+  setPayMethod('card');
+  openModal('paymentModal');
+}
+
+function setPayMethod(method) {
+  document.getElementById('pmCard').classList.toggle('active', method==='card');
+  document.getElementById('pmPix').classList.toggle('active',  method==='pix');
+  document.getElementById('cardForm').style.display = method==='card' ? 'block' : 'none';
+  document.getElementById('pixForm').style.display  = method==='pix'  ? 'block' : 'none';
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function formatExpiry(el) {
+  let v = el.value.replace(/\D/g,'');
+  if(v.length >= 2) v = v.substring(0,2)+'/'+v.substring(2,4);
+  el.value = v;
+}
+
+function processPayment() {
+  const num  = document.getElementById('cardNum').value.replace(/\s/g,'');
+  const name = document.getElementById('cardName').value.trim();
+  const alertEl = document.getElementById('cardAlert');
+  if(num.length < 16 || !name) {
+    showAlert(alertEl,'❌ Preencha os dados do cartão corretamente');
+    return;
+  }
+  closeModal('paymentModal');
+  activatePlan();
+}
+
+function confirmPix() { closeModal('paymentModal'); activatePlan(); }
+
+function activatePlan() {
+  if(!state.currentPayPlan) return;
+  state.plan = state.currentPayPlan.id;
+  if(state.user) state.user.plan = state.currentPayPlan.id;
+  updateUsageLimit();
+  renderUserBadge();
+  showToast('🎉 Plano '+state.currentPayPlan.name+' ativado com sucesso!','success');
+  showPage('app');
+  setActive(document.querySelectorAll('.nav-link')[1]);
+}
+
+/* ---------- HELPERS ---------- */
+function showAlert(el, msg) {
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast     = document.createElement('div');
+  toast.className = 'toast '+type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'toastIn .3s ease reverse';
+    setTimeout(() => toast.remove(), 300);
+  }, 3600);
+}
+
+/* ---------- INIT ---------- */
+updateUsageLimit();
+</script>
+</body>
+</html>
